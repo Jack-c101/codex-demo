@@ -1,0 +1,8 @@
+# 强制脚本/PAM/文本类文件以 LF 行尾入库（保证在 openEuler/Linux 上可直接执行）
+*.sh           text eol=lf
+*.conf         text eol=lf
+*.txt          text eol=lf
+*.md           text eol=lf
+
+# 二维码等二进制（本项目暂无）
+*.png          binary

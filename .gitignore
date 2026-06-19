@@ -1,0 +1,27 @@
+# openEuler MES MFA 方案 - .gitignore
+# 仅跟踪设计文档、PAM 模板、脚本、示例、测试源码；
+# 运行时产物与敏感数据不入库。
+
+# ---- 运行时/部署产物（脚本会在目标主机生成）----
+/var/mfa-backup/
+/var/mfa-enroll/
+/var/log/mfa-deploy.log
+**/*.bak
+**/*.before
+
+# ---- 用户 TOTP 密钥（高度敏感，绝不入库）----
+.google_authenticator
+*.secret
+**/mfa-skip-users
+
+# ---- 编辑器/系统----
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# ---- 测试临时产物----
+err.tmp
+*.tmp

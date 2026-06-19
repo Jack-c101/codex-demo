@@ -1,0 +1,83 @@
+===============================================================================
+pam.d-integration.example.txt
+openEuler MFA 方案 —— 现有 /etc/pam.d 接入手工示例（不使用脚本时参考）
+===============================================================================
+
+适用场景：不使用本方案自动化脚本，需要手工把 MFA 接入已有 PAM 配置。
+
+-------------------------------------------------------------------------------
+一、目标文件清单
+-------------------------------------------------------------------------------
+  /etc/pam.d/system-auth     ← openEuler/RHEL 系核心认证链
+  /etc/pam.d/password-auth   ← 被 sshd/login 等引用
+  /etc/pam.d/sshd            ← SSH 登录
+  /etc/pam.d/sudo            ← sudo 提权
+  /etc/ssh/sshd_config       ← SSH 服务配置
+
+-------------------------------------------------------------------------------
+二、password-auth 改造（在 pam_unix 后插入 TOTP）
+-------------------------------------------------------------------------------
+改造前（节选）：
+  auth     required   pam_faillock.so preauth silent
+  auth     sufficient pam_unix.so try_first_pass nullok
+  auth     required   pam_faillock.so authfail
+  auth     required   pam_deny.so
+
+改造后：
+  auth     required   pam_faillock.so preauth silent            deny=5 unlock_time=900
+  auth     [success=2 ignore=ignore default=die] pam_unix.so try_first_pass nullok
+  auth     [success=1 default=bad] pam_google_authenticator.so forward_pass nullok=/etc/security/mfa-skip-users
+  auth     [default=die] pam_faillock.so authfail                deny=5 unlock_time=900
+  auth     sufficient pam_faillock.so authsucc
+  auth     required   pam_deny.so
+
+关键：
+  - pam_unix 失败立即 die（不进 TOTP，防用户名探测）
+  - pam_google_authenticator 用 forward_pass（口令+TOTP一次输入）
+  - nullok=FILE 仅 break-glass/服务账号跳过
+
+-------------------------------------------------------------------------------
+三、/etc/ssh/sshd_config 调整
+-------------------------------------------------------------------------------
+  UsePAM yes
+  KbdInteractiveAuthentication yes       # openEuler 24.03
+  ChallengeResponseAuthentication yes    # openEuler 22.03 兼容
+  PasswordAuthentication yes
+  AuthenticationMethods keyboard-interactive
+  # 三因素（更强）：
+  # AuthenticationMethods publickey,keyboard-interactive
+
+应用：sshd -t && systemctl reload sshd
+
+-------------------------------------------------------------------------------
+四、sudo 二次 TOTP（/etc/pam.d/sudo）
+-------------------------------------------------------------------------------
+  #%PAM-1.0
+  auth       include      system-auth
+  auth       [success=ok ignore=ignore default=bad] pam_succeed_if.so user ingroup mes-admin
+  auth       [success=done ignore=ignore default=bad] pam_google_authenticator.so forward_pass authtok_prompt="Privilege TOTP code: "
+  account    include      system-auth
+  password   include      system-auth
+  session    include      system-auth
+
+-------------------------------------------------------------------------------
+五、验证命令
+-------------------------------------------------------------------------------
+  # 语法
+  authselect check
+  sshd -t
+  visudo -cf /etc/sudoers
+
+  # 模拟认证
+  pamtester sshd <user> authenticate
+
+  # 本地算 TOTP 比对
+  oathtool --totp -b <secret>
+
+-------------------------------------------------------------------------------
+六、回滚（手工）
+-------------------------------------------------------------------------------
+  authselect select sssd with-faillock --force
+  systemctl reload sshd
+  # 或还原备份的 /etc/pam.d/* 与 sshd_config
+===============================================================================
