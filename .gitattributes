@@ -1,0 +1,5 @@
+# PS1/MD 以 LF 入库（保证跨平台一致性）
+*.ps1  text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.sh   text eol=lf

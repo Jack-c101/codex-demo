@@ -1,0 +1,12 @@
+# 运行时/缓存
+scoop-cache/
+*.tmp
+err.tmp
+
+# 编辑器/系统
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
