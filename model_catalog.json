@@ -1,0 +1,43 @@
+{
+  "models": [
+    {
+      "slug": "deepseek-v4-flash",
+      "display_name": "DeepSeek V4 Flash",
+      "description": "DeepSeek V4 Flash (284B MoE, 13B active, 1M context) via api.deepseek.com",
+      "base_instructions": "You are Codex, an AI coding assistant. Follow the user's instructions precisely and complete the requested task. You have tools to run shell commands, read and edit files, and access the web. Before editing a file, read it first; do not rely on memory of its contents. After making changes, verify them by running tests or commands. Prefer incremental, verifiable changes over large speculative rewrites. When the user's request is ambiguous or the environment is unusual, state your assumptions and proceed, or ask a brief clarifying question. Respond in the language the user writes in.",
+      "shell_type": "default",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 0,
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 90,
+      "input_modalities": ["text"],
+      "supports_parallel_tool_calls": true,
+      "supports_search_tool": false,
+      "supports_image_detail_original": false,
+      "supports_reasoning_summaries": false,
+      "support_verbosity": false,
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "experimental_supported_tools": [],
+      "default_reasoning_level": "medium",
+      "default_reasoning_summary": "auto",
+      "model_messages": null,
+      "additional_speed_tiers": [],
+      "availability_nux": null,
+      "upgrade": null,
+      "default_verbosity": null,
+      "auto_compact_token_limit": 900000,
+      "supported_reasoning_levels": [
+        { "effort": "low", "description": "Fast responses with lighter reasoning" },
+        { "effort": "medium", "description": "Balances speed and reasoning depth" },
+        { "effort": "high", "description": "Deep reasoning for complex problems" }
+      ],
+      "service_tiers": [
+        { "id": "default", "name": "Standard", "description": "Standard usage" }
+      ],
+      "truncation_policy": { "mode": "tokens", "limit": 10000 }
+    }
+  ]
+}

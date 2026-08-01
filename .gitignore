@@ -1,0 +1,7 @@
+# 机密与本地文件
+.env
+*.key
+*secret*
+*.bak
+auth.json
+hosts.yml

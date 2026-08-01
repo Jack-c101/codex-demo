@@ -1,0 +1,31 @@
+# Codex CLI 配置文件 ~/.codex/config.toml
+# 默认模型:DeepSeek V4-Flash(API mode,无需 OpenAI 登录)
+
+model = "deepseek-v4-flash"
+model_provider = "deepseek"
+model_reasoning_effort = "high"   # 可选: minimal / low / medium / high
+model_context_window = 1000000   # deepseek-v4-flash 真实上下文 1M,防止 Codex 按 272K 提前压缩
+model_auto_compact_token_limit = 900000
+model_catalog_json = "/home/jack-c101/.codex/model_catalog.json"   # 自定义模型元数据(顶层 key,不能放 provider 块里)
+
+# 按 外贸/日常 场景切换模型时可取消注释:
+# model = "deepseek-v4-pro"
+
+[model_providers.deepseek]
+name = "DeepSeek"
+base_url = "https://api.deepseek.com/v1"   # Codex 会拼成 /v1/responses
+env_key = "DEEPSEEK_API_KEY"
+wire_api = "responses"                     # 2026年2月起唯一支持的协议
+
+[projects."/home/jack-c101/.codex"]
+trust_level = "trusted"
+
+[tui.model_availability_nux]
+"gpt-5.6-sol" = 1
+
+# 备用:OpenRouter(可用其他模型,如 claude/gemini)
+# [model_providers.openrouter]
+# name = "OpenRouter"
+# base_url = "https://openrouter.ai/api/v1"
+# env_key = "OPENROUTER_API_KEY"
+# wire_api = "responses"
